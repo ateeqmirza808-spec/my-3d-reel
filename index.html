@@ -2,176 +2,145 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>3D AI Viral Studio — Powered by Google Flow & Gemini</title>
+  <title>3D AI Viral Studio — Google Flow & Gemini</title>
   <style>
-    body { margin: 0; background: #07070c; color: #fff; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; gap: 20px; overflow: hidden; }
-    #reel-box { position: relative; aspect-ratio: 9/16; height: 92vh; border-radius: 20px; overflow: hidden; box-shadow: 0 0 40px rgba(0, 255, 204, 0.25); background: radial-gradient(circle at center, #141c2e 0%, #07070c 100%); flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-    video { width: 100%; height: 100%; object-fit: cover; display: none; }
-    #placeholder-ui { text-align: center; padding: 24px; }
-    #overlay-sub { position: absolute; bottom: 8%; width: 88%; left: 6%; text-align: center; font-size: 15px; line-height: 1.4; font-weight: 600; background: rgba(0, 0, 0, 0.78); padding: 11px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); pointer-events: none; box-sizing: border-box; z-index: 5; }
-
-    .controls { display: flex; flex-direction: column; gap: 8px; background: #13131f; padding: 18px; border-radius: 16px; width: 390px; max-height: 92vh; overflow-y: auto; border: 1px solid #28283d; }
-    .controls::-webkit-scrollbar { width: 6px; }
-    .controls::-webkit-scrollbar-thumb { background: #33334d; border-radius: 4px; }
-    h3 { margin: 0; color: #00ffcc; font-size: 17px; }
-    .section-title { font-size: 11px; font-weight: bold; color: #00b8ff; margin-top: 6px; text-transform: uppercase; border-bottom: 1px solid #252538; padding-bottom: 2px; }
-    label { font-size: 11px; color: #bbb; margin-bottom: -3px; }
-    input, select, textarea, button { padding: 8px 10px; border-radius: 8px; border: 1px solid #2e2e45; background: #1c1c2b; color: #fff; font-size: 12px; font-family: inherit; }
-    textarea { resize: vertical; min-height: 58px; }
-    .row { display: flex; gap: 8px; }
-    .row > * { flex: 1; }
-    button { background: linear-gradient(90deg, #00ffcc, #00b8ff); color: #000; font-weight: bold; cursor: pointer; border: none; padding: 10px; }
+    body { margin: 0; background: #07070c; color: #fff; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; box-sizing: border-box; }
+    .container { background: #13131f; padding: 24px; border-radius: 18px; width: 100%; max-width: 520px; border: 1px solid #28283d; box-shadow: 0 0 40px rgba(0, 255, 204, 0.15); display: flex; flex-direction: column; gap: 12px; }
+    h2 { margin: 0; color: #00ffcc; font-size: 20px; text-align: center; }
+    label { font-size: 12px; color: #aaa; margin-bottom: -6px; font-weight: bold; }
+    input, select, textarea, button { padding: 10px 12px; border-radius: 9px; border: 1px solid #2e2e45; background: #1c1c2b; color: #fff; font-size: 13px; font-family: inherit; width: 100%; box-sizing: border-box; }
+    textarea { resize: vertical; min-height: 85px; line-height: 1.4; }
+    .row { display: flex; gap: 10px; }
+    button { background: linear-gradient(90deg, #00ffcc, #00b8ff); color: #000; font-weight: bold; cursor: pointer; border: none; font-size: 14px; }
     button.secondary { background: #26263b; color: #00ffcc; border: 1px solid #00ffcc55; }
+    button.flow-btn { background: #ff0050; color: #fff; }
     button:hover { opacity: 0.92; }
+    #status { text-align: center; font-size: 13px; color: #00ffcc; min-height: 18px; }
   </style>
 </head>
 <body>
-  <div id="reel-box">
-    <div id="placeholder-ui">
-      <h2 style="color:#00ffcc; margin-bottom:8px;">GOOGLE FLOW 3D STUDIO</h2>
-      <p style="color:#aaa; font-size:13px;">Daayein taraf apni Google AI Studio Key paste karein aur topic likh kar Pixar-grade 3D Desi Reels generate karein.</p>
-    </div>
-    <video id="outputVideo" controls loop playsinline></video>
-    <div id="overlay-sub">Punjabi-Urdu script aur 3D video yahan chalegi...</div>
-  </div>
+  <div class="container">
+    <h2>3D AI Viral Studio (Desi Comedy + Google Flow)</h2>
 
-  <div class="controls">
-    <h3>3D AI Studio (Google Flow / Veo)</h3>
+    <label>1. Google AI Studio API Key (Free Key):</label>
+    <input type="password" id="apiKeyInput" placeholder="AIzaSy... yahan paste karein">
 
-    <div class="section-title">1. Google AI Studio Key</div>
-    <label>Apni Google AI Studio API Key Yahan Paste Karein:</label>
-    <input type="password" id="apiKeyInput" placeholder="AIzaSy... (Auto-saves in browser)" onchange="localStorage.setItem('gemini_key', this.value)">
+    <label>2. Funny Pakistani Video Topic:</label>
+    <input type="text" id="topicInput" placeholder="e.g. Jab Ammi Ke Samne Khansi Aa Jaye">
 
-    <div class="section-title">2. Desi Comedy Topic & 3D Prompt</div>
-    <input type="text" id="topicInput" placeholder="Topic (e.g. Jab Ammi Ke Samne Khansi Aa Jaye)">
     <div class="row">
       <select id="stylePreset">
         <option value="muqeet">Muqeet Animation Style (Desi Mom & Kid)</option>
         <option value="shaadi">Pakistani Shaadi Uncle Comedy</option>
-        <option value="pixar">Cinematic 3D Pixar Host</option>
+        <option value="dost">Dost Se Udhaar Wapsi Comedy</option>
       </select>
       <select id="voiceLang">
-        <option value="ur-PK">Urdu / Punjabi</option>
-        <option value="hi-IN">Hindi</option>
+        <option value="ur-PK">Urdu / Punjabi Voice</option>
+        <option value="hi-IN">Hindi Voice</option>
       </select>
     </div>
-    <button type="button" class="secondary" id="btnGenScript">1. Generate Punjabi-Urdu Script & 3D Prompt</button>
 
-    <label>3D Visual Prompt (Google Veo / Flow Engine ke Liye):</label>
-    <textarea id="visualPromptBox" placeholder="3D Pixar style animation prompt yahan banega..."></textarea>
+    <button type="button" id="generateBtn">Generate Script + 3D Flow Prompt</button>
 
-    <label>Funny Punjabi-Urdu Dialogue Script:</label>
-    <textarea id="scriptBox" placeholder="Funny voiceover script yahan banega..."></textarea>
+    <label>Google Flow AI 3D Prompt (Copy karke Flow mein daalein):</label>
+    <textarea id="promptOutput" placeholder="Pixar-style 3D Desi animation prompt yahan aayega..."></textarea>
 
-    <div class="section-title">3. Render Real 3D Video (Google Veo Engine)</div>
+    <label>Punjabi-Urdu Funny Voiceover Script:</label>
+    <textarea id="scriptOutput" placeholder="Funny dialogue script yahan aayega..."></textarea>
+
+    <label>Viral TikTok / Reels Hashtags:</label>
+    <textarea id="hashtagOutput" style="min-height: 55px; color: #00ffcc;" placeholder="#desimoms #muqeetkianimation #fyp..."></textarea>
+
     <div class="row">
-      <button type="button" id="btnGenVideo">2. Generate 3D Video (Veo)</button>
-      <button type="button" class="secondary" id="btnSpeak">Play Voiceover</button>
+      <button type="button" class="secondary" id="speakBtn">Listen Voiceover</button>
+      <button type="button" class="flow-btn" id="openFlowBtn">Copy Prompt & Open Google Flow</button>
     </div>
-    <a id="downloadLink" style="display:none; text-align:center; background:#00ffcc; color:#000; padding:9px; border-radius:8px; font-weight:bold; text-decoration:none; font-size:13px;" download="google-flow-3d-reel.mp4">Download 3D Video (MP4)</a>
 
-    <small id="status" style="color:#00ffcc; text-align:center;">System Active! API Key paste karke Topic likhein.</small>
+    <div id="status">Ready! API Key aur Topic daal kar button dabayein.</div>
   </div>
 
   <script>
+    const apiKeyInput = document.getElementById('apiKeyInput');
     const statusEl = document.getElementById('status');
 
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedKey = localStorage.getItem('gemini_key');
-      if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
-    });
+    // Load saved API key
+    const savedKey = localStorage.getItem('gemini_studio_key');
+    if (savedKey) apiKeyInput.value = savedKey;
 
-    document.getElementById('btnGenScript').addEventListener('click', async () => {
-      const apiKey = document.getElementById('apiKeyInput').value.trim();
+    document.getElementById('generateBtn').onclick = async function () {
+      const apiKey = apiKeyInput.value.trim();
       const topic = document.getElementById('topicInput').value.trim() || "Jab Ammi Ke Samne Khansi Aa Jaye";
       const preset = document.getElementById('stylePreset').value;
 
       if (!apiKey) {
         statusEl.style.color = "#ff4757";
-        statusEl.innerText = "Pehle upar wale box mein apni API Key paste karein!";
+        statusEl.innerText = "Error: Pehle sab se upar API Key paste karein!";
         return;
       }
 
-      localStorage.setItem('gemini_key', apiKey);
+      localStorage.setItem('gemini_studio_key', apiKey);
       statusEl.style.color = "#00ffcc";
-      statusEl.innerText = "Gemini AI script aur 3D prompt likh raha hai...";
+      statusEl.innerText = "AI Script aur 3D Prompt bana raha hai... Intezaar karein...";
 
-      const systemInstruction = `You are a viral Pakistani 3D animation director like @muqeetkianimation_2. For the given topic, return JSON ONLY with two keys:
-      1. "visual_prompt": A detailed 3D Pixar/Disney-style animation prompt in English (9:16 vertical, expressive Desi Pakistani characters, vibrant lighting, cinematic depth, exaggerated funny facial expressions).
-      2. "urdu_script": A hilarious 15-second Pakistani Punjabi-Urdu comedy dialogue script in Roman Urdu with natural expressions like 'Oye khasmah nu khanya', 'Haye Allah', etc.`;
+      const promptText = `You are a viral Pakistani 3D animation creator like @muqeetkianimation_2.
+Topic: "${topic}", Style: "${preset}".
+Reply ONLY in valid JSON with exact 3 keys:
+{
+  "flow_prompt": "Detailed 3D Pixar-style animation prompt in English for Google Flow Veo, 9:16 vertical, expressive Pakistani Desi characters, dramatic funny facial expressions, vibrant lighting",
+  "script": "Funny 15-second Pakistani Punjabi-Urdu comedy dialogue in Roman Urdu with expressions like Oye khasmah nu khanya, Haye Allah",
+  "hashtags": "Viral caption with #desimoms #muqeetkianimation #pakistanicomedy #fyp #viralvideos"
+}`;
 
       try {
-        const res = await fetch("https://googleapis.com" + encodeURIComponent(apiKey), {
+        const response = await fetch("https://googleapis.com" + encodeURIComponent(apiKey), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: systemInstruction + "\n\nPreset: " + preset + "\nTopic: " + topic }] }],
-            generationConfig: { responseMimeType: "application/json" }
+            contents: [{ parts: [{ text: promptText }] }]
           })
         });
 
-        const data = await res.json();
-        if (!res.ok) {
+        const data = await response.json();
+
+        if (!response.ok) {
           statusEl.style.color = "#ff4757";
-          statusEl.innerText = "API Error: " + (data.error ? data.error.message : "Invalid API Key");
+          statusEl.innerText = "Google API Error: " + (data.error ? data.error.message : "Key ghalat hai ya expire ho gayi hai.");
           return;
         }
 
-        const rawText = data.candidates[0].content.parts[0].text;
-        const parsed = JSON.parse(rawText);
+        let rawReply = data.candidates[0].content.parts[0].text;
+        rawReply = rawReply.replace(/```json/g, "").replace(/```/g, "").trim();
+        const result = JSON.parse(rawReply);
 
-        document.getElementById('visualPromptBox').value = parsed.visual_prompt || "";
-        document.getElementById('scriptBox').value = parsed.urdu_script || "";
-        document.getElementById('overlay-sub').innerText = parsed.urdu_script || "";
+        document.getElementById('promptOutput').value = result.flow_prompt || "";
+        document.getElementById('scriptOutput').value = result.script || "";
+        document.getElementById('hashtagOutput').value = result.hashtags || "";
+
         statusEl.style.color = "#00ffcc";
-        statusEl.innerText = "Script & 3D Prompt Ready! Ab '2. Generate 3D Video (Veo)' dabayein.";
+        statusEl.innerText = "Done! Ab 'Copy Prompt & Open Google Flow' dabayein!";
       } catch (err) {
         statusEl.style.color = "#ff4757";
-        statusEl.innerText = "Error: " + err.message;
+        statusEl.innerText = "Error aaya: " + err.message;
       }
-    });
+    };
 
-    document.getElementById('btnGenVideo').addEventListener('click', async () => {
-      const apiKey = document.getElementById('apiKeyInput').value.trim();
-      const prompt = document.getElementById('visualPromptBox').value.trim();
+    document.getElementById('speakBtn').onclick = function () {
+      window.speechSynthesis.cancel();
+      const text = document.getElementById('scriptOutput').value.trim();
+      if (!text) return;
+      const msg = new SpeechSynthesisUtterance(text);
+      msg.lang = document.getElementById('voiceLang').value;
+      window.speechSynthesis.speak(msg);
+    };
 
-      if (!apiKey || !prompt) {
-        statusEl.style.color = "#ff4757";
-        statusEl.innerText = "Pehle API Key daalein aur Step 1 se Prompt generate karein!";
-        return;
+    document.getElementById('openFlowBtn').onclick = function () {
+      const promptVal = document.getElementById('promptOutput').value.trim();
+      if (promptVal) {
+        navigator.clipboard.writeText(promptVal);
+        statusEl.innerText = "3D Prompt Copy ho gaya! Google Flow khul raha hai...";
       }
-
-      statusEl.style.color = "#00ffcc";
-      statusEl.innerText = "Google Veo 3D Engine ko request bhej rahe hain (45-60s lagenge)...";
-
-      try {
-        const startRes = await fetch("https://googleapis.com" + encodeURIComponent(apiKey), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            instances: [{ prompt: prompt }],
-            parameters: { aspectRatio: "9:16" }
-          })
-        });
-
-        const opData = await startRes.json();
-        if (!opData.name) {
-          statusEl.style.color = "#ff4757";
-          statusEl.innerText = "Veo Notice: " + (opData.error ? opData.error.message : "Veo requires paid/billed AI Studio tier.");
-          return;
-        }
-
-        const opName = opData.name;
-        const pollInterval = setInterval(async () => {
-          const checkRes = await fetch("https://googleapis.com" + opName + "?key=" + encodeURIComponent(apiKey));
-          const checkData = await checkRes.json();
-
-          if (checkData.done) {
-            clearInterval(pollInterval);
-            const samples = checkData.response && checkData.response.generateVideoResponse && checkData.response.generateVideoResponse.generatedSamples;
-            const videoUri = samples && samples[0] && samples[0].video && samples[0].video.uri;
-
-            if (videoUri) {
-              const finalUrl = videoUri + "&key=" + encodeURIComponent(apiKey);
-              const vidEl = document.getElementById('outputVideo');
-              document.getElementById('placeholder-ui').style.display = 'none';
+      window.open("https://labs.google", "_blank");
+    };
+  </script>
+</body>
+</html>
