@@ -55,7 +55,7 @@
         <option value="hi-IN">Hindi</option>
       </select>
     </div>
-    <button class="secondary" onclick="generateScriptWithGemini()">1. Generate Punjabi-Urdu Script & 3D Prompt</button>
+    <button type="button" class="secondary" id="btnGenScript">1. Generate Punjabi-Urdu Script & 3D Prompt</button>
 
     <label>3D Visual Prompt (Google Veo / Flow Engine ke Liye):</label>
     <textarea id="visualPromptBox" placeholder="3D Pixar style animation prompt yahan banega..."></textarea>
@@ -65,122 +65,113 @@
 
     <div class="section-title">3. Render Real 3D Video (Google Veo Engine)</div>
     <div class="row">
-      <button onclick="generateVeo3DVideo()">2. Generate 3D Video (Veo)</button>
-      <button class="secondary" onclick="speakScript()">Play Voiceover</button>
+      <button type="button" id="btnGenVideo">2. Generate 3D Video (Veo)</button>
+      <button type="button" class="secondary" id="btnSpeak">Play Voiceover</button>
     </div>
     <a id="downloadLink" style="display:none; text-align:center; background:#00ffcc; color:#000; padding:9px; border-radius:8px; font-weight:bold; text-decoration:none; font-size:13px;" download="google-flow-3d-reel.mp4">Download 3D Video (MP4)</a>
 
-    <small id="status" style="color:#00ffcc; text-align:center;">Ready! API Key paste karke Topic likhein.</small>
+    <small id="status" style="color:#00ffcc; text-align:center;">System Active! API Key paste karke Topic likhein.</small>
   </div>
 
   <script>
-    window.onload = () => {
+    const statusEl = document.getElementById('status');
+
+    window.addEventListener('DOMContentLoaded', () => {
       const savedKey = localStorage.getItem('gemini_key');
       if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
-    };
+    });
 
-    async function generateScriptWithGemini() {
+    document.getElementById('btnGenScript').addEventListener('click', async () => {
       const apiKey = document.getElementById('apiKeyInput').value.trim();
       const topic = document.getElementById('topicInput').value.trim() || "Jab Ammi Ke Samne Khansi Aa Jaye";
       const preset = document.getElementById('stylePreset').value;
-      const status = document.getElementById('status');
 
       if (!apiKey) {
-        alert("Pehle upar wale box mein apni Google AI Studio API Key paste karein!");
+        statusEl.style.color = "#ff4757";
+        statusEl.innerText = "Pehle upar wale box mein apni API Key paste karein!";
         return;
       }
 
       localStorage.setItem('gemini_key', apiKey);
-      status.innerText = "Gemini AI Punjabi-Urdu script aur 3D prompt likh raha hai...";
+      statusEl.style.color = "#00ffcc";
+      statusEl.innerText = "Gemini AI script aur 3D prompt likh raha hai...";
 
       const systemInstruction = `You are a viral Pakistani 3D animation director like @muqeetkianimation_2. For the given topic, return JSON ONLY with two keys:
-      1. "visual_prompt": A detailed 3D Pixar/Disney-style animation prompt in English (9:16 vertical, expressive Desi Pakistani characters, vibrant lighting, cinematic depth, exaggerated funny facial expressions, no flat 2D).
+      1. "visual_prompt": A detailed 3D Pixar/Disney-style animation prompt in English (9:16 vertical, expressive Desi Pakistani characters, vibrant lighting, cinematic depth, exaggerated funny facial expressions).
       2. "urdu_script": A hilarious 15-second Pakistani Punjabi-Urdu comedy dialogue script in Roman Urdu with natural expressions like 'Oye khasmah nu khanya', 'Haye Allah', etc.`;
 
       try {
-        const res = await fetch(`https://googleapis.com{apiKey}`, {
+        const res = await fetch("https://googleapis.com" + encodeURIComponent(apiKey), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: `${systemInstruction}\n\nPreset: ${preset}\nTopic: ${topic}` }] }],
+            contents: [{ parts: [{ text: systemInstruction + "\n\nPreset: " + preset + "\nTopic: " + topic }] }],
             generationConfig: { responseMimeType: "application/json" }
           })
         });
+
         const data = await res.json();
         if (!res.ok) {
-          status.innerText = "API Error: " + (data.error?.message || "Invalid API Key");
+          statusEl.style.color = "#ff4757";
+          statusEl.innerText = "API Error: " + (data.error ? data.error.message : "Invalid API Key");
           return;
         }
+
         const rawText = data.candidates[0].content.parts[0].text;
         const parsed = JSON.parse(rawText);
 
-        document.getElementById('visualPromptBox').value = parsed.visual_prompt;
-        document.getElementById('scriptBox').value = parsed.urdu_script;
-        document.getElementById('overlay-sub').innerText = parsed.urdu_script;
-        status.innerText = "Script & 3D Prompt Ready! Ab '2. Generate 3D Video (Veo)' dabayein.";
+        document.getElementById('visualPromptBox').value = parsed.visual_prompt || "";
+        document.getElementById('scriptBox').value = parsed.urdu_script || "";
+        document.getElementById('overlay-sub').innerText = parsed.urdu_script || "";
+        statusEl.style.color = "#00ffcc";
+        statusEl.innerText = "Script & 3D Prompt Ready! Ab '2. Generate 3D Video (Veo)' dabayein.";
       } catch (err) {
-        status.innerText = "Error: " + err.message;
+        statusEl.style.color = "#ff4757";
+        statusEl.innerText = "Error: " + err.message;
       }
-    }
+    });
 
-    async function generateVeo3DVideo() {
+    document.getElementById('btnGenVideo').addEventListener('click', async () => {
       const apiKey = document.getElementById('apiKeyInput').value.trim();
       const prompt = document.getElementById('visualPromptBox').value.trim();
-      const status = document.getElementById('status');
 
       if (!apiKey || !prompt) {
-        alert("Pehle API Key daalein aur Script/Prompt generate karein!");
+        statusEl.style.color = "#ff4757";
+        statusEl.innerText = "Pehle API Key daalein aur Step 1 se Prompt generate karein!";
         return;
       }
 
-      status.innerText = "Google Veo 3D Engine video bana raha hai (45-60 seconds lagenge)...";
+      statusEl.style.color = "#00ffcc";
+      statusEl.innerText = "Google Veo 3D Engine ko request bhej rahe hain (45-60s lagenge)...";
 
       try {
-        const startRes = await fetch(`https://googleapis.com{apiKey}`, {
+        const startRes = await fetch("https://googleapis.com" + encodeURIComponent(apiKey), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             instances: [{ prompt: prompt }],
-            parameters: { aspectRatio: "9:16", personGeneration: "allow_all" }
+            parameters: { aspectRatio: "9:16" }
           })
         });
 
         const opData = await startRes.json();
         if (!opData.name) {
-          status.innerText = "Veo Error: " + (opData.error?.message || "Enable billing/Veo access in Google AI Studio.");
+          statusEl.style.color = "#ff4757";
+          statusEl.innerText = "Veo Notice: " + (opData.error ? opData.error.message : "Veo requires paid/billed AI Studio tier.");
           return;
         }
 
         const opName = opData.name;
         const pollInterval = setInterval(async () => {
-          const checkRes = await fetch(`https://googleapis.com{opName}?key=${apiKey}`);
+          const checkRes = await fetch("https://googleapis.com" + opName + "?key=" + encodeURIComponent(apiKey));
           const checkData = await checkRes.json();
 
           if (checkData.done) {
             clearInterval(pollInterval);
-            const videoUri = checkData.response?.generateVideoResponse?.generatedSamples?.[0]?.video?.uri;
+            const samples = checkData.response && checkData.response.generateVideoResponse && checkData.response.generateVideoResponse.generatedSamples;
+            const videoUri = samples && samples[0] && samples[0].video && samples[0].video.uri;
+
             if (videoUri) {
-              const finalUrl = `${videoUri}&key=${apiKey}`;
+              const finalUrl = videoUri + "&key=" + encodeURIComponent(apiKey);
               const vidEl = document.getElementById('outputVideo');
               document.getElementById('placeholder-ui').style.display = 'none';
-              vidEl.src = finalUrl;
-              vidEl.style.display = 'block';
-              vidEl.play();
-
-              const dl = document.getElementById('downloadLink');
-              dl.href = finalUrl;
-              dl.style.display = 'block';
-              status.innerText = "Pixar-Grade 3D Video Ready!";
-              speakScript();
-            } else {
-              status.innerText = "Video completed but no video link returned.";
-            }
-          }
-        }, 6000);
-      } catch (err) {
-        status.innerText = "Failed to connect to Google Veo API.";
-      }
-    }
-
-    function speakScript() {
-      window.speechSynthesis.cancel();
