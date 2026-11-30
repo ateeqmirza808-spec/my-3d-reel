@@ -1,16 +1,15 @@
 ---
 name: 3d-ai-viral-studio
-description: Directly generates and renders 3D animated vertical reel videos (MP4/GIF) with Urdu/Hindi scripts, trending hashtags, and auto-post payloads using Python inside Claude.
+description: Generates viral Pakistani Desi comedy 3D animation reels inspired by Muqeet Ki Animation (@muqeetkianimation_2), featuring expressive Desi Mom & Kid characters, Punjabi-Urdu comedy dialogues, and trending TikTok hashtags.
 ---
 
-# 3D AI Viral Studio (Direct Video Generation Skill)
+# 3D AI Viral Studio (Desi Comedy & Muqeet Animation Style)
 
-## Execution Instructions
-When the user asks to generate a 3D video or reel on any topic:
-1. **Run the Video Generator Script Immediately:** Use your bash/code execution tool to run `python generate_video.py "<TOPIC>" <SECONDS>` (located in this skill folder) to generate an actual downloadable `.mp4` (or `.gif`) video file.
-2. **Generate Urdu/Hindi Voiceover Audio (If TTS/gTTS/espeak is available):** Attempt to generate an `.mp3` voiceover file in Urdu (`ur`) or Hindi (`hi`) and merge it with `3d_viral_reel.mp4` using `ffmpeg` if available.
-3. **Provide Ready-to-Use Assets in Chat:**
-   - Provide the **downloadable video file** directly in the response.
-   - Give the **Urdu/Hindi Voiceover Script** in a clean, plain text block (no tables) so it can be copied in 1 click.
-   - Give the **Viral Caption & Trending Hashtags** for TikTok, Instagram Reels, and YouTube Shorts.
-4. **Live Web Studio Backup:** Also share the user's live interactive studio link: `https://github.io`
+## Visual & Character Style Rules
+- **Style Reference:** Match the expressive 3D Desi cartoon comedy aesthetic of `@muqeetkianimation_2` (e.g., Angry Desi Mom in yellow kameez & pink dupatta with wide shocked/angry eyes and hands on hips, reacting dramatically in a Pakistani household setting).
+- **Execution:** Always run `python generate_video.py "<TOP_MEME_HOOK>" <SECONDS>` to render the `.mp4` reel with a white top meme-caption header and animated characters.
+
+## Language & Comedy Script Rules
+- **Language Tone:** Write dialogues in **natural Pakistani Punjabi-Urdu mix** (Roman Urdu + Urdu script) with dramatic, fast-paced household comedy expressions (e.g., *"Oye khasmah nu khanya!"*, *"Haye Allah meri tauba!"*, *"Saara din mobile wich warrhya rehnda ae!"*).
+- **Pacing:** Keep exchanges short, punchy, and exaggerated for maximum TikTok/Reels retention.
+- **Hashtags:** Always include `#desimoms #desimomsbelike #muqeetkianimation #pakistanicomedy #urdumemes #funnyreels #fyp #viralvideos`.
