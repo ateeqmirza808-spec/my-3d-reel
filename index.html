@@ -5,7 +5,7 @@
   <title>3D AI Viral Studio & Auto-Publisher</title>
   <style>
     body { margin: 0; background: #07070c; color: #fff; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; gap: 18px; overflow: hidden; }
-    #reel-box { position: relative; aspect-ratio: 9/16; height: 92vh; border-radius: 20px; overflow: hidden; box-shadow: 0 0 40px rgba(0, 255, 204, 0.25); background: radial-gradient(circle at center, #141b29 0%, #07070c 100%); flex-shrink: 0; }
+    #reel-box { position: relative; aspect-ratio: 9/16; height: 92vh; border-radius: 20px; overflow: hidden; box-shadow: 0 0 40px rgba(0, 255, 204, 0.25); background: radial-gradient(circle at 50% 35%, #162238 0%, #07070c 100%); flex-shrink: 0; }
     canvas { width: 100%; height: 100%; display: block; }
     
     #overlay-title { position: absolute; top: 6%; width: 100%; text-align: center; font-size: 21px; font-weight: 800; text-transform: uppercase; text-shadow: 0 0 12px rgba(0,255,204,0.8), 0 2px 8px #000; pointer-events: none; padding: 0 12px; box-sizing: border-box; z-index: 5; }
@@ -32,6 +32,7 @@
 </head>
 <body>
   <div id="reel-box">
+    <canvas id="studioCanvas" width="540" height="960"></canvas>
     <div id="overlay-title">AI VIRAL STUDIO</div>
     <div id="overlay-sub">Topic daalein — AI Script, Hashtags aur 3D Video tayyar karega...</div>
   </div>
@@ -68,17 +69,17 @@
 
     <div class="section-title">2. 3D Character Customization</div>
     <div class="row">
-      <select id="charStyle" onchange="updateCharacter()">
+      <select id="charStyle">
         <option value="male">3D Host (Male)</option>
         <option value="female">3D Host (Female)</option>
         <option value="robot">AI Cyber Bot</option>
       </select>
-      <select id="charGlasses" onchange="updateCharacter()">
+      <select id="charGlasses">
         <option value="yes">Neon Glasses</option>
         <option value="no">No Glasses</option>
       </select>
-      <input type="color" id="skinColor" value="#f1c27d" title="Skin Tone" onchange="updateCharacter()" style="height:32px; padding:1px;">
-      <input type="color" id="outfitColor" value="#00b8ff" title="Suit Color" onchange="updateCharacter()" style="height:32px; padding:1px;">
+      <input type="color" id="skinColor" value="#f1c27d" title="Skin Tone" style="height:32px; padding:1px;">
+      <input type="color" id="outfitColor" value="#00b8ff" title="Suit Color" style="height:32px; padding:1px;">
     </div>
 
     <div class="section-title">3. Generate Video & Urdu/Hindi Voice</div>
@@ -104,87 +105,107 @@
     <small id="status" style="color:#00ffcc; text-align:center;">Ready! Topic daal kar Viral Pack banayein.</small>
   </div>
 
-  <!-- Try Primary & Backup Three.js CDNs -->
-  <script src="https://unpkg.com"></script>
   <script>
-    const box = document.getElementById('reel-box');
+    const canvas = document.getElementById('studioCanvas');
+    const ctx = canvas.getContext('2d');
     let isSpeaking = false;
-    let activeCanvas = null;
-    let useThreeJS = false;
 
-    // --- ENGINE 1: REAL THREE.JS WEBGL ---
-    let scene, camera, renderer, characterGroup, headGroup, mouthMesh, particles;
-    
-    function initThreeJS() {
-      try {
-        if (typeof THREE === 'undefined') return false;
-        scene = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(50, 9 / 16, 0.1, 1000);
-        renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
-        renderer.setSize(540, 960);
-        box.insertBefore(renderer.domElement, box.firstChild);
-        activeCanvas = renderer.domElement;
+    // Floating background particles
+    const stars = Array.from({ length: 45 }, () => ({
+      x: Math.random() * 540,
+      y: Math.random() * 960,
+      r: Math.random() * 2.5 + 1,
+      s: Math.random() * 0.6 + 0.2
+    }));
 
-        scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-        const keyLight = new THREE.DirectionalLight(0xffffff, 1.3);
-        keyLight.position.set(3, 5, 5);
-        scene.add(keyLight);
-        const rimLight = new THREE.PointLight(0x00ffcc, 2.5, 20);
-        rimLight.position.set(-3, 2, -2);
-        scene.add(rimLight);
+    function drawStudio(t) {
+      const w = 540, h = 960;
+      ctx.clearRect(0, 0, w, h);
 
-        const grid = new THREE.GridHelper(20, 20, 0x00ffcc, 0x1e1e30);
-        grid.position.y = -2.2;
-        scene.add(grid);
+      // Background glow
+      const bg = ctx.createRadialGradient(w/2, h*0.38, 30, w/2, h*0.45, 450);
+      bg.addColorStop(0, '#182842');
+      bg.addColorStop(1, '#07070c');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
 
-        const pGeo = new THREE.BufferGeometry();
-        const pPos = new Float32Array(400 * 3);
-        for(let i = 0; i < 1200; i++) pPos[i] = (Math.random() - 0.5) * 14;
-        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-        particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x00ffcc, size: 0.06 }));
-        scene.add(particles);
+      // Floating Neon Particles
+      ctx.fillStyle = 'rgba(0, 255, 204, 0.5)';
+      stars.forEach(st => {
+        st.y -= st.s;
+        if (st.y < 0) st.y = h;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
 
-        characterGroup = new THREE.Group();
-        scene.add(characterGroup);
-        buildThreeCharacter();
-        camera.position.set(0, 0.3, 4.2);
-        return true;
-      } catch (e) {
-        return false;
+      // 3D Perspective Grid Floor
+      ctx.strokeStyle = 'rgba(0, 255, 204, 0.22)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 11; i++) {
+        const y = 630 + i * 32;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
       }
-    }
-
-    function buildThreeCharacter() {
-      if (!scene) return;
-      scene.remove(characterGroup);
-      characterGroup = new THREE.Group();
-      headGroup = new THREE.Group();
+      for (let i = -6; i <= 6; i++) {
+        ctx.beginPath(); ctx.moveTo(w/2 + i*32, 630); ctx.lineTo(w/2 + i*115, h); ctx.stroke();
+      }
 
       const style = document.getElementById('charStyle').value;
       const hasGlasses = document.getElementById('charGlasses').value === 'yes';
       const skinHex = document.getElementById('skinColor').value;
       const outfitHex = document.getElementById('outfitColor').value;
 
-      const skinMat = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.4, metalness: style === 'robot' ? 0.7 : 0.1 });
-      const outfitMat = new THREE.MeshStandardMaterial({ color: outfitHex, roughness: 0.5 });
-      const darkMat = new THREE.MeshStandardMaterial({ color: 0x111118, roughness: 0.3 });
+      const bobY = Math.sin(t * 2.5) * 7;
+      const tiltX = Math.sin(t * 1.1) * 9;
 
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.9, 1.8, 24), outfitMat);
-      body.position.y = -1.3;
-      characterGroup.add(body);
+      // 3D Shaded Torso / Suit
+      const bodyGrad = ctx.createRadialGradient(w/2 - 40, 640 + bobY, 20, w/2, 700 + bobY, 190);
+      bodyGrad.addColorStop(0, outfitHex);
+      bodyGrad.addColorStop(1, '#090d16');
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(w/2 - 130, 575 + bobY, 260, 270, 75);
+      else ctx.fillRect(w/2 - 130, 575 + bobY, 260, 270);
+      ctx.fill();
 
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.4, 16), skinMat);
-      neck.position.y = -0.3;
-      characterGroup.add(neck);
+      // Neck
+      ctx.fillStyle = skinHex;
+      ctx.fillRect(w/2 - 28, 515 + bobY, 56, 70);
 
-      const headGeo = style === 'robot' ? new THREE.BoxGeometry(1.05, 1.15, 1.05) : new THREE.SphereGeometry(0.62, 32, 32);
-      headGroup.add(new THREE.Mesh(headGeo, skinMat));
+      // 3D Shaded Head
+      const hx = w/2 + tiltX, hy = 415 + bobY;
+      const headGrad = ctx.createRadialGradient(hx - 35, hy - 35, 12, hx, hy, 120);
+      headGrad.addColorStop(0, '#ffffff');
+      headGrad.addColorStop(0.22, skinHex);
+      headGrad.addColorStop(1, '#1c1512');
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      if (style === 'robot') {
+        if (ctx.roundRect) ctx.roundRect(hx - 95, hy - 105, 190, 210, 35);
+        else ctx.fillRect(hx - 95, hy - 105, 190, 210);
+      } else {
+        ctx.arc(hx, hy, 105, 0, Math.PI * 2);
+      }
+      ctx.fill();
 
+      // Hair / Antenna
+      ctx.fillStyle = '#111118';
       if (style === 'male') {
-        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.64, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.45), darkMat);
-        hair.position.y = 0.05;
-        headGroup.add(hair);
+        ctx.beginPath();
+        ctx.arc(hx, hy - 12, 107, Math.PI, 0);
+        ctx.fill();
       } else if (style === 'female') {
-        const hairBack = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.75, 1.3, 24), darkMat);
-        hairBack.position.set(0, -0.25, -0.15);
-        headGroup.add(hairBack);
+        ctx.beginPath();
+        ctx.arc(hx, hy - 8, 113, Math.PI * 0.85, Math.PI * 2.15);
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = '#00ffcc';
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(hx, hy - 105); ctx.lineTo(hx, hy - 140); ctx.stroke();
+        ctx.fillStyle = '#00ffcc';
+        ctx.beginPath(); ctx.arc(hx, hy - 145, 9, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Eyes
+      ctx.fillStyle = style === 'robot' ? '#00ffcc' : '#111111';
+      ctx.beginPath();
