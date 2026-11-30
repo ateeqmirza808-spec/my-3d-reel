@@ -5,11 +5,11 @@
   <title>3D AI Viral Studio & Auto-Publisher</title>
   <style>
     body { margin: 0; background: #07070c; color: #fff; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; gap: 18px; overflow: hidden; }
-    #reel-box { position: relative; aspect-ratio: 9/16; height: 92vh; border-radius: 20px; overflow: hidden; box-shadow: 0 0 40px rgba(0, 255, 204, 0.25); background: #0d0d16; flex-shrink: 0; }
+    #reel-box { position: relative; aspect-ratio: 9/16; height: 92vh; border-radius: 20px; overflow: hidden; box-shadow: 0 0 40px rgba(0, 255, 204, 0.25); background: radial-gradient(circle at center, #141b29 0%, #07070c 100%); flex-shrink: 0; }
     canvas { width: 100%; height: 100%; display: block; }
     
-    #overlay-title { position: absolute; top: 6%; width: 100%; text-align: center; font-size: 21px; font-weight: 800; text-transform: uppercase; text-shadow: 0 0 12px rgba(0,255,204,0.8), 0 2px 8px #000; pointer-events: none; padding: 0 12px; box-sizing: border-box; }
-    #overlay-sub { position: absolute; bottom: 8%; width: 88%; left: 6%; text-align: center; font-size: 15px; line-height: 1.4; font-weight: 600; background: rgba(0, 0, 0, 0.75); padding: 11px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.18); backdrop-filter: blur(4px); pointer-events: none; box-sizing: border-box; min-height: 44px; }
+    #overlay-title { position: absolute; top: 6%; width: 100%; text-align: center; font-size: 21px; font-weight: 800; text-transform: uppercase; text-shadow: 0 0 12px rgba(0,255,204,0.8), 0 2px 8px #000; pointer-events: none; padding: 0 12px; box-sizing: border-box; z-index: 5; }
+    #overlay-sub { position: absolute; bottom: 8%; width: 88%; left: 6%; text-align: center; font-size: 15px; line-height: 1.4; font-weight: 600; background: rgba(0, 0, 0, 0.78); padding: 11px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(4px); pointer-events: none; box-sizing: border-box; min-height: 44px; z-index: 5; }
 
     .controls { display: flex; flex-direction: column; gap: 7px; background: #13131f; padding: 16px; border-radius: 16px; width: 370px; max-height: 92vh; overflow-y: auto; border: 1px solid #28283d; }
     .controls::-webkit-scrollbar { width: 6px; }
@@ -39,7 +39,6 @@
   <div class="controls">
     <h3>3D AI Viral Studio & Auto-Post</h3>
 
-    <!-- 1. AI Viral Script & Trending Hashtags -->
     <div class="section-title">1. AI Viral Script & Trending Hashtags</div>
     <input type="text" id="topicInput" placeholder="Topic likhein (e.g. Online Earning, AI Tools, Motivation)">
     <div class="row">
@@ -67,23 +66,21 @@
     <label>Trending Viral Caption & Hashtags (Auto-Generated):</label>
     <textarea id="hashtagBox" style="min-height:48px; color:#00ffcc;" placeholder="#viral #fyp #trending #urdu #ai..."></textarea>
 
-    <!-- 2. 3D Character Builder -->
     <div class="section-title">2. 3D Character Customization</div>
     <div class="row">
-      <select id="charStyle" onchange="buildCharacter()">
+      <select id="charStyle" onchange="updateCharacter()">
         <option value="male">3D Host (Male)</option>
         <option value="female">3D Host (Female)</option>
         <option value="robot">AI Cyber Bot</option>
       </select>
-      <select id="charGlasses" onchange="buildCharacter()">
+      <select id="charGlasses" onchange="updateCharacter()">
         <option value="yes">Neon Glasses</option>
         <option value="no">No Glasses</option>
       </select>
-      <input type="color" id="skinColor" value="#f1c27d" title="Skin Tone" onchange="buildCharacter()" style="height:32px; padding:1px;">
-      <input type="color" id="outfitColor" value="#00b8ff" title="Suit Color" onchange="buildCharacter()" style="height:32px; padding:1px;">
+      <input type="color" id="skinColor" value="#f1c27d" title="Skin Tone" onchange="updateCharacter()" style="height:32px; padding:1px;">
+      <input type="color" id="outfitColor" value="#00b8ff" title="Suit Color" onchange="updateCharacter()" style="height:32px; padding:1px;">
     </div>
 
-    <!-- 3. Generate Video & Voiceover -->
     <div class="section-title">3. Generate Video & Urdu/Hindi Voice</div>
     <div class="row">
       <button onclick="startGeneration(false)">Preview Live</button>
@@ -91,7 +88,6 @@
     </div>
     <button class="danger" onclick="stopAll()">Stop / Finish Recording</button>
 
-    <!-- 4. Social Media Auto-Publish -->
     <div class="section-title">4. Auto-Publish (TikTok / Insta / YouTube)</div>
     <div class="checks">
       <label><input type="checkbox" id="chkTikTok" checked> TikTok</label>
@@ -108,43 +104,58 @@
     <small id="status" style="color:#00ffcc; text-align:center;">Ready! Topic daal kar Viral Pack banayein.</small>
   </div>
 
-  <script src="https://cloudflare.com"></script>
+  <!-- Try Primary & Backup Three.js CDNs -->
+  <script src="https://unpkg.com"></script>
   <script>
-    // --- THREE.JS 3D SCENE SETUP ---
     const box = document.getElementById('reel-box');
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x0d0d16, 0.06);
-    const camera = new THREE.PerspectiveCamera(50, 9 / 16, 0.1, 1000);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-    renderer.setSize(540, 960);
-    box.insertBefore(renderer.domElement, box.firstChild);
+    let isSpeaking = false;
+    let activeCanvas = null;
+    let useThreeJS = false;
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
-    keyLight.position.set(3, 5, 5);
-    scene.add(keyLight);
-    const rimLight = new THREE.PointLight(0x00ffcc, 2, 20);
-    rimLight.position.set(-3, 2, -2);
-    scene.add(rimLight);
+    // --- ENGINE 1: REAL THREE.JS WEBGL ---
+    let scene, camera, renderer, characterGroup, headGroup, mouthMesh, particles;
+    
+    function initThreeJS() {
+      try {
+        if (typeof THREE === 'undefined') return false;
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(50, 9 / 16, 0.1, 1000);
+        renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+        renderer.setSize(540, 960);
+        box.insertBefore(renderer.domElement, box.firstChild);
+        activeCanvas = renderer.domElement;
 
-    const grid = new THREE.GridHelper(20, 20, 0x00ffcc, 0x1e1e30);
-    grid.position.y = -2.2;
-    scene.add(grid);
+        scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.3);
+        keyLight.position.set(3, 5, 5);
+        scene.add(keyLight);
+        const rimLight = new THREE.PointLight(0x00ffcc, 2.5, 20);
+        rimLight.position.set(-3, 2, -2);
+        scene.add(rimLight);
 
-    const pGeo = new THREE.BufferGeometry();
-    const pPos = new Float32Array(400 * 3);
-    for(let i = 0; i < 1200; i++) pPos[i] = (Math.random() - 0.5) * 14;
-    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-    const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x00ffcc, size: 0.05 }));
-    scene.add(particles);
+        const grid = new THREE.GridHelper(20, 20, 0x00ffcc, 0x1e1e30);
+        grid.position.y = -2.2;
+        scene.add(grid);
 
-    // --- 3D PROCEDURAL CHARACTER ---
-    let characterGroup = new THREE.Group();
-    let headGroup = new THREE.Group();
-    let mouthMesh;
-    scene.add(characterGroup);
+        const pGeo = new THREE.BufferGeometry();
+        const pPos = new Float32Array(400 * 3);
+        for(let i = 0; i < 1200; i++) pPos[i] = (Math.random() - 0.5) * 14;
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+        particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x00ffcc, size: 0.06 }));
+        scene.add(particles);
 
-    function buildCharacter() {
+        characterGroup = new THREE.Group();
+        scene.add(characterGroup);
+        buildThreeCharacter();
+        camera.position.set(0, 0.3, 4.2);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function buildThreeCharacter() {
+      if (!scene) return;
       scene.remove(characterGroup);
       characterGroup = new THREE.Group();
       headGroup = new THREE.Group();
@@ -177,10 +188,3 @@
         const hairBack = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.75, 1.3, 24), darkMat);
         hairBack.position.set(0, -0.25, -0.15);
         headGroup.add(hairBack);
-      } else {
-        const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.4), new THREE.MeshBasicMaterial({ color: 0x00ffcc }));
-        antenna.position.y = 0.75;
-        headGroup.add(antenna);
-      }
-
-      const eyeMat = new THREE.MeshBasicMaterial({ color: style === 'robot' ? 0x00ffcc : 0x111111 });
