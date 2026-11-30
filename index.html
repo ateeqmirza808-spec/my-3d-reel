@@ -107,6 +107,10 @@
           })
         });
         const data = await res.json();
+        if (!res.ok) {
+          status.innerText = "API Error: " + (data.error?.message || "Invalid API Key");
+          return;
+        }
         const rawText = data.candidates[0].content.parts[0].text;
         const parsed = JSON.parse(rawText);
 
@@ -115,7 +119,7 @@
         document.getElementById('overlay-sub').innerText = parsed.urdu_script;
         status.innerText = "Script & 3D Prompt Ready! Ab '2. Generate 3D Video (Veo)' dabayein.";
       } catch (err) {
-        status.innerText = "Error: Check your API Key in Google AI Studio.";
+        status.innerText = "Error: " + err.message;
       }
     }
 
@@ -180,6 +184,3 @@
 
     function speakScript() {
       window.speechSynthesis.cancel();
-      const text = document.getElementById('scriptBox').value.trim();
-      if (!text) return;
-      const u = new SpeechSynthesisUtterance(text);
